@@ -4597,7 +4597,7 @@ function updateNPCs(dt){
     }else{
       poseQuad(rig,dt,{t:G.time+n.ph,speed:0,grounded:true,vy:0,
         sit:n.sleep?1:(n.name==="patricio"?.85:n.name==="simplicio"?.9:.25),sleep:n.sleep,
-        look:clamp((player.x-n.x)*.1,-.7,.7)});
+        look:clamp((player.x-n.x)*.1,-.7,.7)+((n.name==="simplicio"||n.name==="pandora")?Math.sin(G.time*.37+(n.name==="pandora"?2.1:0))*.10:0)});
     }
     if(n.sleep&&Math.abs(player.x-n.x)<10&&Math.random()<dt*.08)AudioSys.sfxFile("purr-real-v2",.18);
   });
