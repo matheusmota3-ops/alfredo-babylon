@@ -45,6 +45,29 @@ jobs:
           path.write_text(html, encoding="utf-8")
           print("Correção de sintaxe aplicada.")
           PY
+      - name: Validate browser JavaScript
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, subprocess, tempfile
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.finditer(r'<script\\b([^>]*)>([\\s\\S]*?)</script>', html, re.I)
+          checked = 0
+          with tempfile.TemporaryDirectory() as tmp:
+              for i, match in enumerate(scripts, 1):
+                  attrs, code = match.group(1), match.group(2)
+                  if re.search(r'\\bsrc\\s*=', attrs, re.I):
+                      continue
+                  path = Path(tmp) / f"script-{i}.js"
+                  path.write_text(code, encoding="utf-8")
+                  result = subprocess.run(["node", "--check", str(path)], text=True, capture_output=True)
+                  if result.returncode:
+                      print(result.stderr)
+                      raise SystemExit(f"JavaScript inválido no bloco {i}.")
+                  checked += 1
+          print(f"Sintaxe válida: {checked} blocos JavaScript inline.")
+          PY
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
