@@ -423,7 +423,7 @@ input[type=range]{width:150px;accent-color:var(--terra);min-height:38px}
 </div>
 
 <div id="errBox"></div>
-<script src="assets/babylon.js"></script>
+<script src="assets/audio-1.js"></script><script src="assets/audio-2.js"></script><script src="assets/babylon.js"></script>
 <script>
 "use strict";
 window.addEventListener("error",function(e){
@@ -490,7 +490,7 @@ var AudioSys={
     }
     var old=kind==="music"?this.music:this.amb;
     if(old){old.pause();old.src="";}
-    var a=new Audio("assets/audio/"+name+".mp3"); a.loop=true; a.volume=vol; a.preload="auto";
+    var a=new Audio((window.__AUDIO&&window.__AUDIO[name]||"assets/audio/"+name+".mp3")); a.loop=true; a.volume=vol; a.preload="auto";
     if(kind==="music"){this.music=a;this.musicName=name}else{this.amb=a;this.ambName=name}
     if(this.unlocked&&!this.pausedByGame)a.play().catch(function(){});
   },
@@ -505,7 +505,7 @@ var AudioSys={
   sfxFile:function(name,vol){
     if(!this.unlocked||this.fileVoices>=4)return;
     var self=this;
-    var a=new Audio("assets/audio/"+name+".mp3"); a.volume=clamp((vol==null?.9:vol)*save.volSfx,0,1);
+    var a=new Audio((window.__AUDIO&&window.__AUDIO[name]||"assets/audio/"+name+".mp3")); a.volume=clamp((vol==null?.9:vol)*save.volSfx,0,1);
     this.fileVoices++;
     var done=false;
     var release=function(){if(!done){done=true;self.fileVoices=Math.max(0,self.fileVoices-1)}};
