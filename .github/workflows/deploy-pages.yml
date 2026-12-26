@@ -52,12 +52,12 @@ jobs:
           import re, subprocess, tempfile
 
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.finditer(r'<script\\b([^>]*)>([\\s\\S]*?)</script>', html, re.I)
+          scripts = re.finditer(r'<script\b([^>]*)>([\s\S]*?)</script>', html, re.I)
           checked = 0
           with tempfile.TemporaryDirectory() as tmp:
               for i, match in enumerate(scripts, 1):
                   attrs, code = match.group(1), match.group(2)
-                  if re.search(r'\\bsrc\\s*=', attrs, re.I):
+                  if re.search(r'\bsrc\s*=', attrs, re.I):
                       continue
                   path = Path(tmp) / f"script-{i}.js"
                   path.write_text(code, encoding="utf-8")
