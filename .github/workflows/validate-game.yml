@@ -1,0 +1,37 @@
+name: Validate Alfredo Babylon
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/caes-comportamento-natural]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check every external JavaScript bundle
+        run: |
+          set -e
+          for file in assets/*.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - name: Check referenced local assets
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          refs = sorted(set(re.findall(r'''(?:src|href)=["'](assets/[^"'?#]+)''', html)))
+          missing = [p for p in refs if not Path(p).is_file()]
+          print(f"Found {len(refs)} local asset references")
+          if missing:
+              raise SystemExit("Missing assets: " + ", ".join(missing))
+          print("All referenced local assets exist.")
+          PY
