@@ -4474,7 +4474,10 @@ function updateNPCs(dt){
       n.kennelT=(n.kennelT||0)+dt;
       var kdx=player.x-n.x, prevK=n.x, threat=null, ksit=0;
       if(Math.abs(kdx)<16){
-        var tx=clamp(player.x,147.2,153.6);
+        /* aproxima-se da grade, mas preserva um espaço natural do gato;
+           acompanha o lado em que Alfredo está sem atravessá-lo. */
+        var standOff=kdx>=0?2.2:-2.2;
+        var tx=clamp(player.x-standOff,147.2,153.6);
         n.x+=clamp(tx-n.x,-3.4*dt,3.4*dt);
         rig.root.rotation.y=kdx>=0?0:Math.PI;
         var ksp=dt>0?Math.abs(n.x-prevK)/dt:0;
@@ -4495,8 +4498,11 @@ function updateNPCs(dt){
       }
       n.lastThreat=threat;
       rig.root.position.set(n.x,.18,2.5);
+      var attention=clamp(kdx*.12,-.42,.42);
+      var headMotion=Math.abs(kdx)<9?Math.sin(G.time*1.8)*.035:Math.sin(G.time*.7)*.018;
       poseQuad(rig,dt,{t:G.time,speed:dt>0?Math.abs(n.x-prevK)/dt:0,
-        grounded:true,vy:0,scared:true,threat:threat,sit:ksit});
+        grounded:true,vy:0,scared:true,threat:threat,sit:ksit,
+        look:attention+headMotion});
       return;
     }
     if(n.state==="chase"){
