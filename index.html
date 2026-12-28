@@ -1389,9 +1389,9 @@ function makeCrab(){
 }
 /* cast definitions — real markings & scale */
 var CAST={
-  alfredo:function(){return makeCat({body:"#71808f",streak:"#55636f",belly:"#f4f1ea",muzzle:"#f4f1ea",
+  alfredo:function(){return makeCat({body:"#74777b",streak:"#5c6268",belly:"#f4f1ea",muzzle:"#f4f1ea",
     muzzleAsym:true,blaze:"#f4f1ea",nose:"#33272b",eye:"#aeb83a",sock:"#f4f1ea",spotSock:true,
-    tail:"#55636f",tailFluff:true,tailR:.078,tailSegs:8,fluff:.35,scale:1.18})},
+    tail:"#5c6268",tailFluff:true,tailR:.078,tailSegs:8,fluff:.35,scale:1.18})},
   gil:function(){return makeCat({body:"#23242a",streak:"#101116",belly:"#2c2d34",chest:false,muzzle:"#2c2d34",
     nose:"#17181c",eye:"#aeb83a",sock:"#23242a",tail:"#17181c",tailR:.045,tailSegs:8,fluff:.05,scale:1.04,tailUp:true})},
   patricio:function(){return makeCat({body:"#eed9b8",streak:"#e2c491",belly:"#fff8ec",muzzle:"#fff8ec",
@@ -1449,7 +1449,7 @@ function glbModelUrl(model){
    Simplício maior, Pandora muito maior, humanas adultas. */
 var GLB_CAST={
   alfredo:{model:"cat",scale:[5.2,2.7,2.35],head:1.6,tail:1.3,attach:"alfredo",
-    colors:{coat:"#5a6b7c",pale:"#f7f3ea",stripe:"#5a6b7c",nose:"#33272b",eye:"#b7c33e"}},
+    colors:{coat:"#74777b",pale:"#f4f1ea",stripe:"#687078",nose:"#33272b",eye:"#aeb58a"}},
   gil:{model:"cat",scale:[4.8,2.5,2.15],head:1.52,tail:1.05,attach:"gil",
     colors:{coat:"#26272e",pale:"#26272e",stripe:"#26272e",nose:"#17181c",eye:"#b7c33e"}},
   patricio:{model:"cat",scale:[6.2,2.7,2.35],head:1.6,tail:1.3,attach:"patricio",
@@ -1566,14 +1566,14 @@ function glbAttach(rig,spec){
   }
   if(a==="alfredo"||a==="patricio"||a==="streetCat"){
     var pale=a==="alfredo"?"#f7f3ea":a==="patricio"?"#fff8ec":"#e8d4b8";
-    var coat=a==="alfredo"?"#5d6d7d":a==="patricio"?"#e8cf9f":"#8a5a30";
+    var coat=a==="alfredo"?"#687078":a==="patricio"?"#e8cf9f":"#8a5a30";
     /* peito/gola brancos subindo pelo pescoço (o slot pale já pinta
        barriga e meias; aqui só reforça a gola do Alfredo/Patrício) */
     ball(bone("Chest"),pale,0,-.03,.065,.05,.1,.045);
     ball(bone("Neck"),pale,0,-.02,.05,.042,.08,.04);
     /* focinho branco assimétrico + risquinho na testa */
     var head=bone("Head");
-    ball(head,pale,-.008,-.03,.05,.042,.032,.038);
+    ball(head,pale,.045,-.055,.073,.078,.052,.032);\n    if(a==="alfredo"){\n      /* marca branca assimétrica da bochecha e pequeno blaze real do Alfredo */\n      ball(head,pale,-.035,-.085,.071,.052,.035,.027);\n      ball(head,pale,.006,.045,.066,.018,.062,.022);\n    }
     if(a!=="streetCat"&&head){
       var blaze=box(head,mat(pale),0,.032,.048,.009,.05,.014);
       blaze.rotation.x=.5;
