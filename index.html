@@ -1115,9 +1115,9 @@ function makeCat(o){
   var fluff=o.fluff||0;
   var rig={root:root,kind:"cat",o:o,legs:[],tailSegs:[],phase:0};
   var hips=node(root,0,.54,0); rig.hips=hips;
-  var bw=.8+fluff*.24, bh=.54+fluff*.17;
-  sph(hips,bodyM,-.02,.03,0,bw,bh,bh*.88,24);                       // torso
-  sph(hips,bodyM,.16,.1,0,bw*.6,bh*.78,bh*.72,20);                  // shoulders
+  var bw=o.realism?1.02:.8+fluff*.24, bh=o.realism?.43:.54+fluff*.17;
+  sph(hips,bodyM,-.02,.03,0,bw,bh,bh*(o.realism?1.02:.88),24);                       // torso
+  sph(hips,bodyM,.2,.1,0,bw*(o.realism?.52:.6),bh*(o.realism?.88:.78),bh*(o.realism?.82:.72),20);                  // shoulders
   sph(hips,bellyM,.05,-.14,0,bw*.82,bh*.7,bh*.68,20);              // belly
   sph(hips,bodyM,-.31,.06,0,bw*.56,bh*.94,bh*.82,20);              // rump
   /* haunch bulges */
@@ -1132,11 +1132,11 @@ function makeCat(o){
     if(fluff>.3){sph(hips,bellyM,.3,-.22,.11,.3,.3,.26,14);sph(hips,bellyM,.3,-.22,-.11,.3,.3,.26,14)}
   }
   /* head — bigger, expressive, reads at phone size */
-  var head=node(hips,.5,.37,0); rig.head=head;
-  sph(head,bodyM,0,0,0,.53,.48,.47,26);
-  sph(head,bodyM,-.03,-.12,.15,.34,.29,.22,16);                    // cheek tufts
-  sph(head,bodyM,-.03,-.12,-.15,.34,.29,.22,16);
-  sph(head,bodyM,.06,.16,0,.4,.3,.4,18);                           // forehead dome
+  var head=node(hips,o.realism?.62:.5,o.realism?.34:.37,0); rig.head=head;
+  sph(head,bodyM,0,0,0,o.realism?.46:.53,o.realism?.43:.48,o.realism?.42:.47,26);
+  sph(head,bodyM,-.03,-.12,.15,o.realism?.29:.34,o.realism?.25:.29,o.realism?.19:.22,16);                    // cheek tufts
+  sph(head,bodyM,-.03,-.12,-.15,o.realism?.29:.34,o.realism?.25:.29,o.realism?.19:.22,16);
+  sph(head,bodyM,.06,.16,0,o.realism?.35:.4,o.realism?.26:.3,o.realism?.35:.4,18);                           // forehead dome
   if(fluff>.3){sph(head,bodyM,-.1,-.18,.17,.28,.32,.19,14);sph(head,bodyM,-.1,-.18,-.17,.28,.32,.19,14)}
   var mz=o.muzzle||o.belly||o.body;
   var mzOff=o.muzzleAsym?-.04:0;
@@ -1149,8 +1149,8 @@ function makeCat(o){
   }
   sph(head,mat(o.nose||"#3a2a2e",{spec:.55}),.345,-.055,mzOff,.1,.075,.12,12); // nose
   box(head,mat("#2a1d1d"),.335,-.14,mzOff,.05,.02,.1);             // mouth line
-  eye(head,.21,.085,.128,.076,o.eye||"#a8b83a");
-  eye(head,.21,.085,-.128,.076,o.eye||"#a8b83a");
+  eye(head,.21,.085,.128,o.realism?.061:.076,o.eye||"#a8b83a");
+  eye(head,.21,.085,-.128,o.realism?.061:.076,o.eye||"#a8b83a");
   /* ears */
   rig.ears=[];
   [1,-1].forEach(function(s){
@@ -1391,7 +1391,7 @@ function makeCrab(){
 var CAST={
   alfredo:function(){return makeCat({body:"#74777b",streak:"#5c6268",belly:"#f4f1ea",muzzle:"#f4f1ea",
     muzzleAsym:true,blaze:"#f4f1ea",nose:"#33272b",eye:"#aeb83a",sock:"#f4f1ea",spotSock:true,
-    tail:"#5c6268",tailFluff:true,tailR:.078,tailSegs:8,fluff:.35,scale:1.18})},
+    tail:"#5c6268",tailFluff:true,tailR:.092,tailSegs:9,fluff:.58,realism:true,scale:1.18})},
   gil:function(){return makeCat({body:"#23242a",streak:"#101116",belly:"#2c2d34",chest:false,muzzle:"#2c2d34",
     nose:"#17181c",eye:"#aeb83a",sock:"#23242a",tail:"#17181c",tailR:.045,tailSegs:8,fluff:.05,scale:1.04,tailUp:true})},
   patricio:function(){return makeCat({body:"#eed9b8",streak:"#e2c491",belly:"#fff8ec",muzzle:"#fff8ec",
