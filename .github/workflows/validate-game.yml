@@ -1,0 +1,70 @@
+name: Validate Alfredo Babylon
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/caes-comportamento-natural]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check every external JavaScript bundle
+        run: |
+          set -e
+          for file in assets/*.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - name: Check inline JavaScript
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.current = None
+                  self.items = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      if "src" not in attrs and attrs.get("type", "text/javascript") in ("text/javascript", "application/javascript", "module"):
+                          self.current = []
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      self.items.append("".join(self.current))
+                      self.current = None
+          parser = Scripts()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          for i, script in enumerate(parser.items, 1):
+              path = Path(f"/tmp/alfredo-inline-{i}.js")
+              path.write_text(script, encoding="utf-8")
+              subprocess.run(["node", "--check", str(path)], check=True)
+          print(f"Validated {len(parser.items)} inline JavaScript blocks.")
+          PY
+      - name: Check referenced local assets
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          refs = sorted(set(re.findall(r'''(?:src|href)=["'](assets/[^"'?#]+)''', html)))
+          # assets/audio/ é um prefixo dinâmico de fallback; os áudios são empacotados em JS.
+          refs = [p for p in refs if not p.endswith("/")]
+          missing = [p for p in refs if not Path(p).is_file()]
+          print(f"Found {len(refs)} file references (dynamic directory prefixes excluded)")
+          if missing:
+              raise SystemExit("Missing assets: " + ", ".join(missing))
+          print("All referenced local asset files exist.")
+          PY
